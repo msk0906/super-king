@@ -283,7 +283,7 @@ function useLocal(reason){
 
 /* ---------- Google（Apps Script）とのやりとり ---------- */
 // ↓ Apps Script を「デプロイ」したときに表示されるURL（…/exec で終わるもの）を、'' の中に貼り付けてください
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbwd4_A9bBgDnZdbAd17fojJ3DybhWF01Uocn6i6KHPLcN77Xtpo7Azun-4Z1YngpenU8g/exec';
 const apiReady=()=>/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL);
 async function api(action,payload,signal){
   let res;

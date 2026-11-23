@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スーパーキング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ea; --paper:#fffdf8; --ink:#2a2620; --sub:#7a7266; --line:#e6dfd0;
+  --best:#1f8a4c; --best-bg:#e3f4e8; --worst:#c2412d; --worst-bg:#fbe9e4;
+  --accent:#e0a100; --btn:#2a2620;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+header h1{font-size:clamp(22px,4.5vw,32px);font-weight:900;margin:0;letter-spacing:.02em}
+header h1 span{background:linear-gradient(transparent 62%,#ffd95a 62%)}
+header p{margin:6px 0 0;color:var(--sub);font-size:14px}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff4d1;font-size:13px;display:none}
+.note.show{display:block}
+
+.toolbar{display:flex;flex-direction:column;gap:10px;margin:18px 0 10px}
+.toolbar .search{flex:none;width:100%}
+.searchbox{width:100%}
+.slabel{display:block;font-size:13px;font-weight:700;margin:0 0 4px}
+.searchwrap{position:relative;width:100%}
+.searchwrap .search{padding-left:38px;padding-right:44px;font-size:16px}
+.sicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.6;pointer-events:none}
+.sex{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--sub)}
+.sex button{border:1px dashed #cfc5b0;background:#fff;border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer;color:var(--ink)}
+.sex span{flex-basis:100%;font-size:11px}
+.search::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.qclear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:#d8cfbd;color:#fff;font-size:17px;line-height:28px;padding:0;cursor:pointer}
+.qclear[hidden]{display:none}
+.btn.photo{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:14px;box-shadow:0 2px 0 #b98500;font-size:16px}
+.btn.photo[hidden]{display:none}
+.btn.photo .pic{font-size:30px;line-height:1}
+.btn.photo span:last-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3}
+.btn.photo b{font-size:18px;font-weight:900}
+.btn.photo small{font-size:12px;font-weight:500;opacity:.8}
+@media(min-width:641px){.toolbar{flex-direction:row;align-items:stretch}.btn.photo{flex:0 0 300px}.toolbar .search{width:100%}.searchbox{flex:1}}
+.manual{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:10px 0 0;font-size:12px;color:var(--sub)}
+.manual .btn{padding:6px 10px;font-size:12px;font-weight:500}
+.search{flex:1 1 200px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--btn);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--paper);color:var(--worst);border:1px solid #efc9c0}
+.btn:disabled{opacity:.4;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chiphint{font-size:12px;color:var(--sub);align-self:center;margin-left:2px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.card .name{font-weight:700;font-size:15px;margin-bottom:4px;padding-right:44px}
+.card .big{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.card .small{font-size:12px;color:var(--sub)}
+.card.top{border:2px solid var(--best);background:var(--best-bg)}
+.card .rank{position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;color:var(--sub)}
+.card.top .rank{color:var(--best)}
+.card.mix{background:#fff8e1;border-color:#f1dc9a}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:0 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content}
+th,td{border-bottom:1px solid var(--line);padding:0;text-align:center}
+thead th{position:sticky;top:0;background:var(--paper);z-index:2}
+th.item,td.item{position:sticky;left:0;background:var(--paper);z-index:1;text-align:left;border-right:1px solid var(--line)}
+thead th.item{z-index:3}
+th .hbtn,td .ibtn{all:unset;display:block;cursor:pointer;padding:10px 12px}
+th .hbtn{font-weight:700;font-size:14px;min-width:90px}
+th .hbtn small{display:block;font-weight:400;color:var(--sub);font-size:11px}
+td .ibtn{min-width:120px;max-width:200px}
+td .ibtn b{display:block;font-weight:700;font-size:14px}
+td .ibtn small{color:var(--sub);font-size:11px}
+tr.cat td{background:#f1ece0;text-align:left;font-size:12px;font-weight:700;color:var(--sub);padding:6px 12px;position:static}
+td.p{min-width:92px}
+td.p button{all:unset;display:block;width:100%;cursor:pointer;padding:8px 6px;border-radius:8px}
+td.p button:hover{background:#00000008}
+.price{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.price .yen{font-size:11px;margin-left:1px}
+.tag{display:inline-block;font-size:11px;font-weight:700;margin-top:2px;border-radius:5px;padding:1px 6px}
+.best .tag{background:var(--best);color:#fff}
+.worst .tag{background:var(--worst-bg);color:var(--worst)}
+.diff{color:var(--sub);font-size:11px;font-variant-numeric:tabular-nums}
+td.best{background:var(--best-bg)}
+td.best .price{color:var(--best)}
+td.worst .price{color:var(--worst)}
+.meta{display:block;font-size:10px;color:var(--sub);margin-top:1px}
+.sale{color:#b86e00;font-weight:700}
+.stale{opacity:.45}
+td.p .plus{color:#c9c0ad;font-size:18px}
+.field select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;font-weight:400}
+
+.empty{text-align:center;padding:40px 20px;background:var(--paper);border:1px dashed #d8cfbd;border-radius:14px}
+.empty h2{margin:0 0 8px;font-size:18px}
+.empty p{color:var(--sub);font-size:14px;margin:0 0 16px}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+.ov{position:fixed;inset:0;background:#2a262066;display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.show{display:flex}
+.modal{background:var(--paper);width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 22px}
+@media(min-width:600px){.ov{align-items:center}.modal{border-radius:18px}}
+.modal h3{margin:0 0 4px;font-size:18px}
+.modal .sub{color:var(--sub);font-size:13px;margin:0 0 14px}
+.field{display:block;margin-bottom:12px;font-size:13px;font-weight:700}
+.field input[type=text],.field input[type=number],.field input:not([type]){display:block;width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;font-weight:400}
+.big-in{font-size:28px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.actions .grow{flex:1}
+.ref{background:#f6f1e6;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:14px}
+.ref div{display:flex;justify-content:space-between;padding:2px 0}
+.footer{margin-top:14px;font-size:12px;color:var(--sub)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.refresh{padding:8px 12px;font-size:13px;flex-shrink:0}
+.refresh.spinning{opacity:.6}
+.updated{font-size:11px;color:var(--sub);margin-top:2px;min-height:14px}
+.btn.photo{background:var(--accent);color:#2a2620}
+.btn[hidden]{display:none}
+.howto{background:#f6f1e6;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.5}
+.howto div{display:grid;grid-template-columns:84px 1fr;gap:6px;padding:4px 0}
+.howto div+div{border-top:1px dashed #e0d6c2}
+.howto b{font-size:13px;white-space:nowrap}
+.howto u{text-decoration:none;background:linear-gradient(transparent 60%,#ffd95a 60%);font-weight:700}
+.howto p{margin:6px 0 0;font-size:12px;color:var(--sub)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:18px 8px;border:2px dashed #d8cfbd;border-radius:14px;background:#fff;cursor:pointer;text-align:center}
+.tile:active{background:#fff8e1}
+.tile .ic{font-size:34px;line-height:1.1}
+.tile b{font-size:15px}
+.tile small{font-size:11px;color:var(--sub)}
+.tile.off{opacity:.4;pointer-events:none}
+.pinfo{font-size:13px;color:var(--sub);text-align:center;margin-bottom:8px}
+.pinfo.ok{color:var(--best)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.th{position:relative}
+.th img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.th .rm{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:18px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.field select#rstore{border:1px solid var(--line)}
+.rvlist{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.rv{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;background:#fbf8f1;border:1px solid var(--line);border-radius:10px;padding:10px}
+.rv>input{margin-top:10px;width:18px;height:18px}
+.rv select,.rv input:not([type=checkbox]){padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:15px;width:100%}
+.rvnums{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.rvnums>input{width:90px!important;font-weight:700}
+.calc{display:block;font-size:10px;color:#b86e00}
+.rvnew input{margin-top:6px}
+.gnew{margin-top:6px}
+.cfh{font-size:14px;margin:14px 0 6px}
+.cf{display:flex;gap:10px;align-items:flex-start;background:#fbf8f1;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px}
+.cf input{margin-top:3px;width:18px;height:18px;flex-shrink:0}
+.cf small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.cf .down{color:var(--best)}.cf .up{color:var(--worst)}
+.cf2{background:#fbf8f1;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px;font-size:14px}
+.cf2 .cft{margin-bottom:6px}
+.cf2 label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;line-height:1.4}
+.cf2 label input{margin-top:3px;flex-shrink:0}
+.cf2 small{display:block;color:var(--sub);font-size:12px}
+.taxbadge{display:inline-block;margin-top:8px!important;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px!important;color:var(--ink)!important}
+.taxbadge b{color:var(--worst)}
+.taxchip{background:var(--ink);color:#fff;border-radius:5px;padding:1px 7px;font-weight:700}
+.photobtn{width:100%;margin:-4px 0 12px}
+.photobox img{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff}
+.photobox small{display:block;font-size:12px;color:var(--sub);margin:4px 0 12px;text-align:center}
+.regdate{font-size:13px;margin:-8px 0 12px;color:var(--ink)}
+table.narrow{table-layout:fixed;width:100%}
+table.narrow td,table.narrow th{overflow:hidden}
+table.narrow th .hbtn{width:100%;box-sizing:border-box;min-width:0;padding:8px 4px;font-size:13px;word-break:break-all;text-align:center}
+table.narrow thead th{background:#f1ece0;border-bottom:2px solid #d9cfba}
+table.narrow thead th+th,table.narrow tr.pr td+td{border-left:1px solid #e3dac8}
+table.narrow thead th:nth-child(even),table.narrow tr.pr td:nth-child(even):not(.best):not(.worst){background:#faf6ee}
+table.narrow tr.pr td{text-align:center}
+table.narrow tr.nm td{text-align:left;border-bottom:0;background:var(--paper)}
+table.narrow tr.nm .ibtn{max-width:none;min-width:0;padding:10px 12px 2px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+table.narrow tr.nm .ibtn b{display:inline;font-size:14px}
+table.narrow tr.nm .ibtn small{font-size:11px}
+table.narrow tr.pr td{padding:2px 2px 6px}
+table.narrow td.p{min-width:0}
+table.narrow td.p button{padding:6px 2px}
+table.narrow .price{font-size:16px}
+.rvcmp{margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.5}
+.rvcmp.none{color:var(--sub)}
+.rvcmp .v{display:block;font-weight:700;font-size:13px}
+.rvcmp .good{color:var(--best)}.rvcmp .bad{color:var(--worst)}
+.rvcmp .ol{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--sub);margin-top:2px}
+.rvcmp .ol b{color:var(--ink)}
+.rvcmp .pv{color:var(--sub)}
+.cfw{margin-bottom:8px}
+.cfw .cf{margin-bottom:4px}
+.cfw .vph{width:100%;padding:7px;font-size:13px}
+.cfw .photobox img{margin-top:6px}
+.tempw{margin-top:8px;background:#fff4d1;border:1px solid #f1d27a;border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.5;color:#7a5a00}
+.tempw b{color:#a35a00}
+.cf small.tempm{color:#a35a00}
+.simi{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink)}
+.simi small{display:block;color:var(--sub);font-size:11px}
+.simi .same{padding:5px 10px;font-size:12px;flex-shrink:0}
+.ainote{font-size:12px;color:#8a6a00;background:#fff4d1;border-radius:8px;padding:6px 10px;margin:0 0 8px}
+.field .gnew{display:block;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;font-weight:400}
+.rv2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:600px){
+  .wrap{padding:16px 12px 60px}
+  header h1{font-size:22px}
+  .refresh{padding:6px 8px;font-size:12px}
+  .search{flex-basis:100%}
+  .search{font-size:16px}
+  .summary{grid-template-columns:1fr 1fr;gap:8px}
+  .card{padding:10px 11px}
+  .card .name{font-size:13px;padding-right:30px}
+  .card .big{font-size:19px}
+  .card .small{font-size:11px}
+  td .ibtn{min-width:96px;max-width:130px;padding:10px 8px}
+  td .ibtn b{font-size:13px}
+  td.p{min-width:80px}
+  .price{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hrow"><h1><span>スーパー</span>キング</h1><button class="btn ghost refresh" data-a="refresh" id="refresh" title="最新のデータに更新">🔄 全体更新</button></div>
+    <div class="updated" id="updated"></div>
+    <p>同じ商品、どこが安い？ 緑が最安、赤が最高値。マスをタップして値段を入れてください。</p>
+    <p class="taxbadge">💴 価格はすべて<b>税込</b>で表示・入力しています</p>
+    <div class="note" id="note"></div>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn photo" data-a="photo" hidden><span class="pic">📷</span><span><b>写真から入力・検索</b><small>値札を撮って登録・他店と比較</small></span></button>
+    <div class="searchbox">
+      <div class="searchwrap"><span class="sicon" aria-hidden="true">🔍</span><input class="search" id="q" type="search" placeholder="商品・メーカーを検索（例：牛乳）" aria-label="商品を検索" autocomplete="off"><button type="button" class="qclear" id="qclear" aria-label="検索をクリア" hidden>×</button></div>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="main"></div>
+  <div class="footer" id="footer"></div>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const md=s=>{if(!s)return'';const [y,m,d]=s.split('-');return `${+m}/${+d}`};
+const daysAgo=s=>s?Math.floor((Date.now()-new Date(s+'T00:00:00'))/864e5):0;
+const pk=(i,s)=>i+'__'+s;
+const yen=n=>Number(n).toLocaleString('ja-JP');
+
+const S={stores:new Map(),items:new Map(),prices:new Map(),photos:new Map(),q:'',cats:new Set(),ro:false,ready:false};
+let backend=null;
+const hm=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}/${p(d.getHours())}:${p(d.getMinutes())}`};
+function stamp(){$('#updated').textContent='最終更新 '+hm()}
+
+/* ---------- storage backends ---------- */
+function note(msg){const n=$('#note');n.textContent=msg||'';n.classList.toggle('show',!!msg)}
+
+function useLocal(reason){
+  const KEY='super-kurabe-v1';
+  try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);['stores','items','prices'].forEach(c=>S[c]=new Map(Object.entries(o[c]||{})))}}catch(e){}
+  try{const ph=localStorage.getItem(KEY+'-photos');if(ph)S.photos=new Map(Object.entries(JSON.parse(ph)))}catch(e){}
+  const savePh=()=>{try{localStorage.setItem(KEY+'-photos',JSON.stringify(Object.fromEntries(S.photos)))}catch(e){}};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({stores:Object.fromEntries(S.stores),items:Object.fromEntries(S.items),prices:Object.fromEntries(S.prices)}))}catch(e){}};
+  backend={
+    set:async(c,id,d)=>{S[c].set(id,d);if(c==='photos')savePh();else{save();render()}},
+    del:async(c,id)=>{S[c].delete(id);if(c==='photos')savePh();else{save();render()}},
+    get:async(c,id)=>S[c].get(id)||null
+  };
+  S.ready=true;stamp();
+  if(reason)note(reason);
+  render();
+}
+
+/* ---------- Google（Apps Script）とのやりとり ---------- */
+// ↓ Apps Script を「デプロイ」したときに表示されるURL（…/exec で終わるもの）を、'' の中に貼り付けてください
+const API_URL='';
+const apiReady=()=>/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL);
+async function api(action,payload,signal){
+  let res;
+  try{res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...(payload||{})}),signal,redirect:'follow'})}
+  catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'network',message:String(e)}}
+  let j;try{j=await res.json()}catch(e){throw{code:'network',message:'bad response'}}
+  if(!j.ok)throw{code:j.error||'server',message:j.error};
+  return j.result;
+}
+let pending=0;
+function applyLoad(r){['stores','items','prices'].forEach(c=>S[c]=new Map(Object.entries((r&&r[c])||{})))}
+async function loadAll(){const r=await api('load');if(pending>0)return false;applyLoad(r);S.ready=true;stamp();render();return true}
+const saveErr=()=>'保存に失敗しました。通信状況を確認して、もう一度お試しください。';
+async function init(){
+  if(!apiReady()){useLocal('まだGoogleの仕組みにつながっていません（index.html の API_URL を設定してください）。いまはこのブラウザの中だけに保存しています。');return}
+  backend={
+    set:async(c,id,d)=>{if(c!=='photos'){S[c].set(id,d);render()}pending++;try{await api('set',{c,id,d})}catch(e){note(saveErr());throw e}finally{pending--}},
+    del:async(c,id)=>{if(c!=='photos'){S[c].delete(id);render()}pending++;try{await api('del',{c,id})}catch(e){note(saveErr());throw e}finally{pending--}},
+    get:async(c,id)=>api('get',{c,id})
+  };
+  render();
+  try{await loadAll();note('')}catch(e){S.ready=true;note('データを読み込めませんでした。通信状況を確認して「全体更新」を押してください。');render()}
+  // 相手が入力した分を取り込む（画面を見ているときだけ、1分ごと）
+  setInterval(()=>{if(document.visibilityState==='visible'&&pending===0&&!$('#ov').classList.contains('show'))loadAll().catch(()=>{})},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pending===0)loadAll().catch(()=>{})});
+}
+
+/* ---------- derived data ---------- */
+const storesArr=()=>[...S.stores.entries()].map(([id,v])=>({id,...v})).sort((a,b)=>(a.order??0)-(b.order??0)||String(a.name).localeCompare(b.name,'ja'));
+const GENRE_ORDER=['野菜','果物','肉','魚','乳製品・卵','パン・米','麺類','調味料','発酵食品','冷凍食品','飲み物','お菓子','日用品'];
+const grank=c=>{c=c||'その他';if(c==='その他')return 999;const i=GENRE_ORDER.indexOf(c);return i<0?500:i};
+const gcmp=(a,b)=>grank(a)-grank(b)||String(a||'').localeCompare(String(b||''),'ja');
+const itemsArr=()=>[...S.items.entries()].map(([id,v])=>({id,...v})).sort((a,b)=>gcmp(a.category||'その他',b.category||'その他')||String(a.name).localeCompare(b.name,'ja'));
+const priceOf=(i,s)=>{const p=S.prices.get(pk(i,s));return p&&isFinite(p.price)?p:null};
+const cats=()=>[...new Set(itemsArr().map(i=>i.category||'その他'))];
+const cv=(it,p)=>p?p.price:null;
+const nv=cv;
+
+/* ---------- search (synonyms + kana normalisation) ---------- */
+const SYN=`牛乳,ミルク,ぎゅうにゅう
+卵,玉子,たまご,エッグ
+鶏肉,とり肉,鶏,チキン,とりにく
+豚肉,ぶた肉,豚,ポーク
+牛肉,ぎゅう肉,ビーフ
+ひき肉,挽肉,挽き肉,ミンチ
+米,お米,こめ,ごはん,ご飯,ライス
+パン,食パン,ブレッド
+玉ねぎ,たまねぎ,玉葱,オニオン
+じゃがいも,馬鈴薯,ポテト
+人参,にんじん,キャロット
+きゅうり,胡瓜
+なす,茄子
+ねぎ,葱,長ねぎ,長ネギ
+ほうれん草,ほうれんそう
+大根,だいこん
+白菜,はくさい
+しいたけ,椎茸
+きのこ,茸
+豆腐,とうふ
+納豆,なっとう
+油揚げ,あぶらあげ,揚げ
+しょうゆ,醤油,しょう油
+みそ,味噌
+砂糖,さとう,シュガー
+塩,しお,ソルト
+酢,お酢,ビネガー
+油,サラダ油,オイル
+マヨネーズ,マヨ
+生クリーム,ホイップ
+アイス,アイスクリーム
+お茶,茶,緑茶,ティー
+水,ミネラルウォーター,ウォーター
+コーヒー,珈琲
+麺,めん
+そば,蕎麦
+ラーメン,中華そば,中華麺
+パスタ,スパゲッティ,スパゲティ
+小麦粉,薄力粉,強力粉
+鮭,さけ,しゃけ,サーモン
+まぐろ,鮪,ツナ
+えび,海老
+りんご,林檎,アップル
+みかん,蜜柑,オレンジ
+いちご,苺,ストロベリー
+トイレットペーパー,トイペ
+ティッシュ,ティッシュペーパー
+洗剤,せんざい
+ごみ袋,ゴミ袋
+お菓子,菓子,スナック
+チョコ,チョコレート
+冷凍食品,冷凍,冷食
+豆乳,とうにゅう
+ヨーグルト,ヨーグルト
+ソーセージ,ウインナー,ウィンナー
+餃子,ぎょうざ,ギョーザ
+かぼちゃ,南瓜,パンプキン
+さつまいも,薩摩芋,さつま芋
+里芋,さといも
+生姜,しょうが,ジンジャー
+にんにく,大蒜,ガーリック
+唐辛子,とうがらし
+胡椒,こしょう,ペッパー
+みりん,味醂
+料理酒,酒
+だし,出汁,ダシ
+鰹節,かつおぶし,かつお節
+昆布,こんぶ
+のり,海苔
+わかめ,若布
+梅干し,梅干,うめぼし
+漬物,漬け物,つけもの
+弁当,べんとう
+惣菜,総菜,そうざい
+カレー,カレールー,カレールウ
+ぶどう,葡萄,グレープ
+もも,桃,ピーチ
+なし,梨
+かき,柿
+レモン,檸檬
+さば,鯖
+あじ,鯵
+いわし,鰯
+さんま,秋刀魚
+たら,鱈
+ぶり,鰤
+あさり,浅蜊
+しじみ,蜆
+たこ,蛸
+いか,烏賊
+炭酸水,ソーダ
+コーラ,コカコーラ,コカ・コーラ
+明治,めいじ,メイジ,meiji
+森永,もりなが,morinaga,森永乳業
+雪印,ゆきじるし,雪印メグミルク,メグミルク,megmilk,snowbrand
+日清,にっしん,nissin,日清食品,日清製粉
+味の素,あじのもと,ajinomoto
+伊藤園,いとうえん,itoen
+山崎,ヤマザキ,山崎製パン,yamazaki
+キユーピー,キューピー,kewpie,qp
+ハウス,ハウス食品,housefoods
+エスビー,エスビー食品,s&b,sbfoods
+日本ハム,ニッポンハム,nipponham
+伊藤ハム,いとうはむ,itoham
+プリマハム,primaham
+丸美屋,まるみや,marumiya
+永谷園,ながたにえん,nagatanien
+亀田製菓,亀田,かめだ,kameda
+江崎グリコ,グリコ,glico
+不二家,ふじや,fujiya
+ロッテ,lotte
+カルビー,calbee
+麒麟,キリン,kirin
+サントリー,suntory
+アサヒ,asahi
+コカコーラ,コカ・コーラ,cocacola
+キッコーマン,kikkoman
+ヤマサ,yamasa
+ミツカン,mizkan
+カゴメ,kagome
+マルコメ,marukome
+ヤクルト,yakult
+ネスレ,nestle
+ダノン,danone
+雪国まいたけ,まいたけ,舞茸
+花王,かおう,kao
+ライオン,lion
+紀文,きぶん,kibun
+東洋水産,マルちゃん,maruchan
+トップバリュ,topvalu,イオン,aeon
+セブンプレミアム,7プレミアム,sevenpremium
+みなさまのお墨付き,西友
+きらきら,バロー`;
+const norm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・･\-ー]/g,'');
+const SYN_GROUPS=SYN.split('\n').map(l=>l.split(',').map(norm).filter(Boolean));
+function searchTerms(q){
+  const nq=norm(q);if(!nq)return[];
+  const out=new Set([nq]);
+  SYN_GROUPS.forEach(g=>{if(g.some(t=>t===nq||(nq.length>=2&&t.startsWith(nq))||(t.length>=2&&nq.includes(t))))g.forEach(t=>out.add(t))});
+  return[...out];
+}
+/* Claude fallback when the dictionary finds nothing */
+const AI={q:'',ids:null,loading:false,off:false};
+let aiTimer=null,aiCtl=null;
+function scheduleAI(){
+  clearTimeout(aiTimer);if(aiCtl){aiCtl.abort();aiCtl=null}
+  AI.loading=false;AI.q=S.q;AI.ids=null;
+  if(!sampleFn||AI.off||!norm(S.q))return;
+  const terms=searchTerms(S.q);if(itemsArr().some(i=>matches(i,terms)))return;
+  AI.loading=true;
+  aiTimer=setTimeout(runAI,700);
+}
+async function runAI(){
+  const q=S.q;
+  const list=itemsArr().slice(0,300).map(i=>({id:i.id,name:i.name,maker:i.maker||'',genre:i.category||''}));
+  if(!list.length){AI.loading=false;render();return}
+  const ctl=aiCtl=new AbortController();
+  const prompt=`スーパーの値段比較ページの商品検索です。検索語「${q}」で探している人に見せるべき商品を、下の商品リストから選んでください。
+一般的な辞書の知識で判断し、同じもの・言い換え・別の表記（漢字/ひらがな/カタカナ/英語）・読み・略称・メーカーやブランドの読み・その分類に含まれるもの（例：「乳製品」→牛乳やチーズ）を含めます。関係のない商品は含めないでください。
+
+商品リスト：
+${JSON.stringify(list)}
+
+次のJSONだけで答えてください（該当なしなら空配列）：{"ids": ["商品のid", ...]}`;
+  try{
+    const r=await sampleFn.json(prompt,{modelTier:'quick',signal:ctl.signal,cache:{gcTime:86400000}});
+    if(ctl.signal.aborted||S.q!==q)return;
+    const ok=new Set(list.map(x=>x.id));
+    AI.ids=(Array.isArray(r?.ids)?r.ids:[]).map(String).filter(id=>ok.has(id));
+  }catch(e){
+    if(e?.code==='cancelled')return;
+    if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e?.code))AI.off=true;
+    AI.ids=[];
+  }
+  if(S.q===q){AI.loading=false;render()}
+}
+function makerCanon(m){
+  m=String(m||'').trim();if(!m)return'';
+  const ex=[...new Set(itemsArr().map(i=>i.maker).filter(Boolean))];
+  const nm=norm(m),terms=searchTerms(m);
+  return ex.find(e=>norm(e)===nm)||ex.find(e=>terms.includes(norm(e)))||m;
+}
+const matches=(it,terms)=>{if(!terms.length)return true;const h=norm(it.name+' '+(it.maker||''));return terms.some(t=>h.includes(t))};
+
+/* ---------- render ---------- */
+function render(){
+  const stores=storesArr(),items=itemsArr();
+  // chips
+  const cs=cats();
+  [...S.cats].forEach(c=>{if(!cs.includes(c))S.cats.delete(c)});
+  $('#chips').innerHTML=cs.length>1?`<button class="chip ${!S.cats.size?'on':''}" data-a="catAll">すべて</button>`+cs.map(c=>{const g=gcol(c),on=S.cats.has(c);return `<button class="chip ${on?'on':''}" style="${on?`background:${g.on};border-color:${g.on};color:#fff`:`background:${g.bg};border-color:${g.bd}`}" data-a="cat" data-v="${esc(c)}" aria-pressed="${on}">${on?'✓ ':''}${esc(c)}</button>`}).join('')+(S.cats.size?`<span class="chiphint">${S.cats.size}つ選択中</span>`:''):'';
+  document.querySelectorAll('[data-a=addItem],[data-a=addStore]').forEach(b=>b.disabled=S.ro);
+
+  if(!S.ready){$('#main').innerHTML='<div class="empty"><p>読み込み中…</p></div>';return}
+  if(!stores.length||!items.length){
+    $('#main').innerHTML=`<div class="empty">
+      <h2>${!stores.length?'まずはお店を登録しましょう':'次に商品を登録しましょう'}</h2>
+      <p>${!stores.length?'よく行くスーパーを2〜5店くらい登録すると比べやすいです。':'「牛乳 1L」「卵 10個」のように、量まで入れると比べやすくなります。'}</p>
+      <div class="row">
+        ${!stores.length?'<button class="btn" data-a="addStore">＋ お店を追加</button>':'<button class="btn" data-a="addItem">＋ 商品を追加</button>'}
+        ${!stores.length&&!items.length&&!S.ro?'<button class="btn ghost" data-a="sample">サンプルで試してみる</button>':''}
+      </div></div>`;
+    $('#footer').innerHTML='';return;
+  }
+
+  const terms=searchTerms(S.q);
+  const inCat=i=>!S.cats.size||S.cats.has(i.category||'その他');
+  let shown=items.filter(i=>inCat(i)&&matches(i,terms));
+  let aiMode='';
+  if(terms.length&&!items.some(i=>matches(i,terms))&&AI.q===S.q){
+    if(AI.loading)aiMode='loading';
+    else if(AI.ids&&AI.ids.length){shown=items.filter(i=>inCat(i)&&AI.ids.includes(i.id));aiMode='found'}
+  }
+
+  // summary: wins + basket of items priced at every store
+  const wins=Object.fromEntries(stores.map(s=>[s.id,0]));
+  const common=[];
+  items.forEach(it=>{
+    const vs=stores.map(s=>cv(it,priceOf(it.id,s.id)));
+    const vals=vs.filter(v=>v!=null);
+    if(vals.length>=2){const mn=Math.min(...vals);stores.forEach((s,k)=>{if(vs[k]===mn)wins[s.id]++})}
+    if(stores.length>=2&&vs.every(v=>v!=null))common.push(it);
+  });
+  let summary='';
+  if(stores.length>=2){
+    summary=`<div class="legend"><span class="taxchip">税込価格</span><span><i style="background:var(--best)"></i>最安</span><span><i style="background:var(--worst-bg);border:1px solid #efc9c0"></i>最高値</span><span class="stale">うすい字＝30日以上前の値段</span></div>`;
+  }
+
+  // table
+  let rows='',lastCat=null;
+  const narrow=window.matchMedia('(max-width: 640px)').matches;
+  const span=narrow?stores.length:stores.length+1;
+  shown.forEach(it=>{
+    const c=it.category||'その他';
+    if(S.cats.size!==1&&cats().length>1&&c!==lastCat){{const g=gcol(c);rows+=`<tr class="cat"><td colspan="${span}" style="background:${g.bg};box-shadow:inset 4px 0 0 ${g.bar}">${esc(c)}</td></tr>`}lastCat=c}
+    const ps=stores.map(s=>priceOf(it.id,s.id));
+    const vs=ps.map(p=>cv(it,p));
+    const vals=vs.filter(v=>v!=null);
+    const mn=Math.min(...vals),mx=Math.max(...vals),cmp=vals.length>=2&&mx>mn;
+    const dfmt=d=>yen(d);
+    const nameBtn=`<button class="ibtn" data-a="editItem" data-i="${it.id}"><b>${esc(it.name)}</b>${(it.maker||it.memo)?`<small>${esc(it.maker||it.memo)}</small>`:''}</button>`;
+    const gb=gcol(c).bar;
+    rows+=narrow?`<tr class="nm"><td colspan="${span}" style="box-shadow:inset 4px 0 0 ${gb}">${nameBtn}</td></tr><tr class="pr">`:`<tr><td class="item" style="box-shadow:inset 4px 0 0 ${gb}">${nameBtn}</td>`;
+    stores.forEach((s,k)=>{
+      const p=ps[k],v=vs[k];
+      if(!p){rows+=`<td class="p"><button data-a="price" data-i="${it.id}" data-s="${s.id}" aria-label="${esc(s.name)}の${esc(it.name)}の値段を入力"><span class="plus">＋</span></button></td>`;return}
+      const best=v!=null&&vals.length>=2&&v===mn, worst=v!=null&&cmp&&v===mx;
+      const stale=daysAgo(p.date)>30;
+      const main=`<div class="price">${yen(p.price)}<span class="yen">円</span></div>`;
+      rows+=`<td class="p ${best?'best':''} ${worst?'worst':''}"><button data-a="price" data-i="${it.id}" data-s="${s.id}" class="${stale?'stale':''}">
+        ${main}
+        ${best?'<span class="tag">最安</span>':worst?`<span class="tag">+${dfmt(v-mn)}円</span>`:(cmp&&v!=null)?`<span class="diff">+${dfmt(v-mn)}円</span>`:''}
+</button></td>`;
+    });
+    rows+='</tr>';
+  });
+  if(!shown.length)rows=`<tr><td colspan="${span}" style="padding:24px;color:var(--sub);text-align:left">${aiMode==='loading'?`「${esc(S.q)}」に近い商品をAIで探しています…`:'該当する商品がありません'}</td></tr>`;
+  if(aiMode==='found')summary+=`<div class="ainote">「${esc(S.q)}」に関係ありそうな商品を、AIが選んで表示しています</div>`;
+
+  $('#main').innerHTML=summary+`<div class="tablebox"><table class="${narrow?'narrow':''}" ${narrow?`style="min-width:${Math.max(0,stores.length*72)}px"`:''}>
+    <thead><tr>${narrow?'':`<th class="item"><div style="padding:10px 12px;font-size:13px;color:var(--sub)">商品 ＼ お店<br><b style="color:var(--ink)">（税込）</b></div></th>`}
+    ${stores.map(s=>`<th><button class="hbtn" data-a="editStore" data-s="${s.id}">${esc(s.name)}<small>編集 ›</small></button></th>`).join('')}</tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+  const hasSample=[...S.stores.values(),...S.items.values()].some(x=>x.sample);
+  const hasPhotoPrices=[...S.prices.values()].some(p=>p.photoId);
+  $('#footer').innerHTML=(S.ro?'':`${hasPhotoPrices&&imgLimits?'<div class="manual"><button class="btn ghost" data-a="scanTemp">🔎 写真で登録した値段に、一時的な値引きがないかチェック</button></div>':''}<div class="manual">手で追加：<button class="btn ghost" data-a="addItem">＋ 商品</button><button class="btn ghost" data-a="addStore">＋ お店</button></div>`)+`<div style="margin-top:8px">`+`商品 ${items.length}品・お店 ${stores.length}店・値段 ${S.prices.size}件${hasSample&&!S.ro?' ／ <button class="btn danger" style="padding:4px 10px;font-size:12px" data-a="clearSample">サンプルを消す</button>':''}</div>`;
+}
+
+/* ---------- modal ---------- */
+function open(html,focusSel){$('#modal').innerHTML=html;$('#ov').classList.add('show');setTimeout(()=>{const f=$('#modal '+(focusSel||'input'));if(f)f.focus()},50)}
+function close(){$('#ov').classList.remove('show');$('#modal').innerHTML=''}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+const GENRES=[...GENRE_ORDER,'その他'];
+const GHUE={'野菜':110,'果物':28,'肉':0,'魚':205,'乳製品・卵':48,'パン・米':32,'麺類':40,'調味料':275,'飲み物':180,'お菓子':330,'冷凍食品':220,'発酵食品':85,'日用品':-1,'その他':-1};
+function gcol(c){
+  c=c||'その他';let h=GHUE[c];
+  if(h===undefined){h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))%360}
+  if(h<0)return{bg:'#efede8',bar:'#b9b3a7',on:'#7a7266',bd:'#ddd8ce'};
+  return{bg:`hsl(${h} 65% 93%)`,bar:`hsl(${h} 45% 62%)`,on:`hsl(${h} 40% 42%)`,bd:`hsl(${h} 40% 82%)`};
+}
+function genreField(name,cur){
+  const c=cur||'';
+  const list=[...new Set([...GENRES,...cats()])].sort(gcmp);
+  if(c&&!list.includes(c))list.unshift(c);
+  return `<select name="${name}" class="gsel">
+    <option value="" ${!c?'selected':''}>— 選ばない —</option>
+    ${list.map(g=>`<option value="${esc(g)}" ${g===c?'selected':''}>${esc(g)}</option>`).join('')}
+    <option value="__new">＋ 新しいジャンルを作る</option></select>
+    <input name="${name}_new" class="gnew" maxlength="20" placeholder="新しいジャンル名" style="display:none">`;
+}
+const genreOf=(f,name)=>{const v=String(f.get(name)||'');return v==='__new'?String(f.get(name+'_new')||'').trim():v};
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('gsel')){const n=e.target.nextElementSibling;if(n&&n.classList.contains('gnew')){const on=e.target.value==='__new';n.style.display=on?'block':'none';if(on)n.focus()}}});
+function catList(){return `<datalist id="cats">${['野菜','果物','肉','魚','乳製品・卵','パン・米','調味料','飲み物','お菓子','日用品',...cats()].filter((v,i,a)=>a.indexOf(v)===i).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`}
+
+function itemForm(it){
+  open(`<h3>${it?'商品を編集':'商品を追加'}</h3><p class="sub">同じ量の商品どうしで比べるのがコツです</p>
+  <form id="f">
+    <label class="field">商品<input name="name" required maxlength="40" placeholder="例：牛乳 1L" value="${esc(it?.name)}"></label>
+    <label class="field">メーカー（任意）<input name="maker" list="makers" maxlength="30" placeholder="例：明治" value="${esc(it?.maker||it?.memo)}"></label>
+    <datalist id="makers">${[...new Set(itemsArr().map(i=>i.maker).filter(Boolean))].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
+    <label class="field">ジャンル（任意）${genreField('category',it?.category)}</label>
+    <div class="actions"><button class="btn grow" type="submit">${it?'保存':'追加'}</button>${it?'<button class="btn danger" type="button" data-a="delItem">削除</button>':''}<button class="btn ghost" type="button" data-a="close">やめる</button></div>
+  </form>`);
+  $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const name=f.get('name').trim();if(!name)return;
+    const d={name,maker:makerCanon(f.get('maker')),category:genreOf(f,'category'),createdAt:it?.createdAt||today()};if(it?.sample)d.sample=true;
+    close();await backend.set('items',it?.id||uid(),d)};
+  if(it)$('#modal [data-a=delItem]').onclick=()=>confirmBox(`「${it.name}」を削除しますか？`,'入力した値段もすべて消えます。',async()=>{
+    await delPrices([...S.stores.keys()].map(s=>pk(it.id,s)));
+    await backend.del('items',it.id)});
+}
+
+function storeForm(st){
+  open(`<h3>お店を追加</h3><form id="f">
+    <label class="field">お店の名前<input name="name" required maxlength="20" placeholder="例：〇〇スーパー 駅前店"></label>
+    <div class="actions"><button class="btn grow" type="submit">追加</button><button class="btn ghost" type="button" data-a="close">やめる</button></div></form>`);
+  $('#f').onsubmit=async e=>{e.preventDefault();const name=new FormData(e.target).get('name').trim();if(!name)return;
+    const order=Math.max(0,...storesArr().map(s=>s.order??0))+1;close();await backend.set('stores',uid(),{name,order})};
+}
+
+function storeEdit(st){
+  open(`<h3>お店を編集</h3><form id="f">
+    <label class="field">お店の名前<input name="name" required maxlength="20" value="${esc(st.name)}" ${S.ro?'disabled':''}></label>
+    <div class="actions"><button class="btn grow" type="submit" ${S.ro?'disabled':''}>保存</button><button class="btn danger" type="button" data-a="delStore" ${S.ro?'disabled':''}>お店を削除</button><button class="btn ghost" type="button" data-a="close">閉じる</button></div>
+  </form>`);
+  $('#f').onsubmit=async e=>{e.preventDefault();const name=new FormData(e.target).get('name').trim();close();
+    if(name&&name!==st.name){const {id,...rest}=st;await backend.set('stores',st.id,{...rest,name})}};
+  $('#modal [data-a=delStore]').onclick=()=>confirmBox(`「${st.name}」を削除しますか？`,'このお店の値段もすべて消えます。',async()=>{
+    await delPrices([...S.items.keys()].map(i=>pk(i,st.id)));
+    await backend.del('stores',st.id)});
+}
+
+function priceForm(itemId,storeId){
+  const it={id:itemId,...S.items.get(itemId)},st={id:storeId,...S.stores.get(storeId)},p=priceOf(itemId,storeId);
+  const others=storesArr().filter(s=>s.id!==storeId).map(s=>({s,p:priceOf(itemId,s.id)})).filter(x=>x.p).sort((a,b)=>a.p.price-b.p.price);
+  open(`<h3>${esc(it.name)}</h3><p class="sub">${it.maker?esc(it.maker)+'・':''}${esc(st.name)} の値段（税込）</p>
+  ${p?.photoId?`<button type="button" class="btn ghost photobtn" id="showPhoto">📷 登録した写真を見る</button>`:''}<div id="photoBox" class="photobox"></div>
+  ${p?`<p class="regdate">登録日：${esc(String(p.date).replace(/-/g,'/'))}${daysAgo(p.date)>0?`（${daysAgo(p.date)}日前）`:'（今日）'}</p>`:''}
+  ${others.length?`<div class="ref">${others.map(x=>`<div><span>${esc(x.s.name)}</span><b>${yen(x.p.price)}円</b></div>`).join('')}</div>`:''}
+  <form id="f">
+    <label class="field">値段（円・税込）<input class="big-in" name="price" type="number" inputmode="numeric" min="0" step="1" required value="${p?p.price:''}" ${S.ro?'disabled':''}></label>
+    <div class="actions"><button class="btn grow" type="submit" ${S.ro?'disabled':''}>保存</button>${p?`<button class="btn danger" type="button" data-a="delPrice" ${S.ro?'disabled':''}>消す</button>`:''}<button class="btn ghost" type="button" data-a="close">やめる</button></div>
+  </form>`);
+  $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const n=Math.round(Number(f.get('price')));if(!isFinite(n)||n<0)return;
+    const d={itemId,storeId,price:n,date:today()};if(p?.photoId){d.photoId=p.photoId;d.date=p.price===n?p.date:today()}
+    close();await backend.set('prices',pk(itemId,storeId),d)};
+  const d=$('#modal [data-a=delPrice]');if(d)d.onclick=async()=>{close();await delPrices([pk(itemId,storeId)])};
+  const pb=$('#showPhoto');if(pb)pb.onclick=async()=>{
+    const box=$('#photoBox');box.innerHTML='<div class="spin"></div>';pb.hidden=true;
+    try{const ph=await backend.get('photos',p.photoId);
+      box.innerHTML=ph&&ph.data?`<img src="${ph.data}" alt="登録した写真"><small>撮影日：${esc(String(ph.date||'').replace(/-/g,'/'))}</small>`:'<small>写真が見つかりませんでした（削除された可能性があります）</small>';
+    }catch(e){box.innerHTML='<small>写真を読み込めませんでした</small>'}
+  };
+}
+
+function confirmBox(title,sub,fn){
+  open(`<h3>${esc(title)}</h3><p class="sub">${esc(sub)}</p><div class="actions"><button class="btn danger grow" id="yes">削除する</button><button class="btn ghost" data-a="close">やめる</button></div>`,'#yes');
+  $('#yes').onclick=async()=>{close();try{await fn()}catch(e){}};
+}
+
+/* ---------- sample ---------- */
+async function loadSample(){
+  const st=[['Aマート',1],['Bストア',2],['Cスーパー',3]].map(([name,order])=>({id:uid(),name,order}));
+  // [name, maker, genre, prices]
+  const it=[['牛乳 1L','明治','乳製品・卵',[218,198,235]],['卵 10個','','乳製品・卵',[258,278,248]],['食パン 6枚','山崎製パン','パン・米',[148,138,null]],['キャベツ 1玉','','野菜',[198,248,178]],
+    ['玉ねぎ 3個','','野菜',[178,158,198]],['鶏むね肉 300g','','肉',[234,264,204]],['しょうゆ 1L','キッコーマン','調味料',[298,278,328]],['お茶 2L','伊藤園','飲み物',[158,128,138]]];
+  for(const s of st)await backend.set('stores',s.id,{name:s.name,order:s.order,sample:true});
+  for(const [name,maker,category,ps] of it){const id=uid();await backend.set('items',id,{name,maker,category,createdAt:today(),sample:true});
+    for(let k=0;k<st.length;k++)if(ps[k]!=null)await backend.set('prices',pk(id,st[k].id),{itemId:id,storeId:st[k].id,price:ps[k],date:today(),sample:true})}
+}
+async function clearSample(){
+  for(const [id,p] of [...S.prices])if(p.sample||S.items.get(p.itemId)?.sample||S.stores.get(p.storeId)?.sample)await backend.del('prices',id);
+  for(const [id,v] of [...S.items])if(v.sample)await backend.del('items',id);
+  for(const [id,v] of [...S.stores])if(v.sample)await backend.del('stores',id);
+}
+
+/* ---------- photo auto-input ---------- */
+async function compressImage(file){
+  let img=null;
+  try{img=await createImageBitmap(file)}catch(e){}
+  if(!img){try{img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}catch(e){return null}}
+  const W=img.width,H=img.height;
+  for(const [mx,q] of [[1400,.7],[1200,.6],[1000,.55],[800,.5],[640,.45]]){
+    const sc=Math.min(1,mx/Math.max(W,H)),c=document.createElement('canvas');
+    c.width=Math.round(W*sc);c.height=Math.round(H*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const url=c.toDataURL('image/jpeg',q);if(url.length<240000)return url;
+  }
+  return null;
+}
+// delete photos no longer used by any price (changed = price keys just rewritten/deleted, keep = photo ids just attached)
+async function releasePhotos(oldIds,changed,keep){
+  for(const id of new Set(oldIds.filter(Boolean))){
+    if(keep&&keep.has(id))continue;
+    const used=[...S.prices].some(([k,p])=>!changed.has(k)&&p.photoId===id);
+    if(!used){try{await backend.del('photos',id)}catch(e){}}
+  }
+}
+async function delPrices(keys){
+  const ks=keys.filter(k=>S.prices.has(k));const old=ks.map(k=>S.prices.get(k).photoId);
+  for(const k of ks)await backend.del('prices',k);
+  await releasePhotos(old,new Set(ks));
+}
+let sampleFn=null,imgLimits=null;
+async function refreshAll(btn){
+  btn.disabled=true;btn.classList.add('spinning');btn.textContent='🔄 更新中…';
+  try{
+    if(apiReady()){applyLoad(await api('load'));note('')}
+    S.ready=true;stamp();render();
+  }catch(e){note('更新できませんでした。通信状況を確認して、もう一度お試しください。')}
+  finally{btn.disabled=false;btn.classList.remove('spinning');btn.textContent='🔄 全体更新'}
+}
+async function initSample(){
+  if(!apiReady())return;
+  const toPart=async b=>{let url=await compressImage(b);
+    if(!url)url=await new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ng;r.readAsDataURL(b)});
+    const m=String(url).match(/^data:([^;]+);base64,(.+)$/);if(!m)throw{code:'image_rejected'};return{mime:m[1],data:m[2]}};
+  sampleFn={
+    limits:async()=>({images:{maxCount:4,maxInputBytes:3e7,mediaTypes:['image/*']}}),
+    json:async(prompt,opts={})=>{
+      const sig=opts.signal;if(sig&&sig.aborted)throw{code:'cancelled'};
+      const imgs=[];for(const b of (opts.images?[...opts.images]:[]))imgs.push(await toPart(b));
+      if(sig&&sig.aborted)throw{code:'cancelled'};
+      return api('ai',{prompt,images:imgs},sig);
+    }
+  };
+  imgLimits=(await sampleFn.limits()).images;
+  document.querySelectorAll('[data-a=photo]').forEach(b=>b.hidden=false);render();
+}
+const ERR={no_api_key:'GeminiのAPIキーが設定されていません。設定手順の「APIキー」のところを確認してください。',bad_api_key:'GeminiのAPIキーが正しくないようです。設定し直してください。',
+  model_not_found:'AIのモデルが見つかりませんでした。しばらくしてからお試しください。',ai_error:'AIでうまく読み取れませんでした。少し時間をおいてお試しください。',ai_busy:'AIが混み合っています。少し時間をおいてお試しください。',
+  network:'通信できませんでした。電波のよいところでお試しください。',empty:'読み取れる値段が見つかりませんでした。',
+  not_granted:'写真読み取りは使えません。',sampling_disabled:'このアカウントでは写真読み取りが使えません。',images_unavailable:'この画面では写真を送れません。',
+  image_rejected:'この写真は読み込めませんでした。別の写真（JPEG・PNG）でお試しください。',rate_limited:'混み合っています。少し時間をおいてお試しください。',session_expired:'もう一度サインインしてください。',
+  refused:'この写真は読み取れませんでした。値札かレシートの写真でお試しください。',invalid_json:'うまく読み取れませんでした。もう一度お試しください。',empty_completion:'読み取れる値段が見つかりませんでした。'};
+let photoCtl=null;
+
+function photoForm(){
+  const max=imgLimits?.maxCount||5;
+  const accept=esc((imgLimits?.mediaTypes||['image/*']).join(','));
+  let picked=[];
+  open(`<h3>写真から入力・検索</h3><p class="sub">値札を撮ると、商品と値段を読み取って、他のお店の値段と比べられます。登録するかどうかは、そのあと選べます。</p>
+    <div class="howto">
+      <div><b>🏷️ 値札</b><span>商品名と<u>税込価格</u>が両方入るように、値札全体を正面から。棚の商品が一緒に写ってもOK。</span></div>
+      <p>明るい場所で、ピントを合わせて、斜めにならないように撮ると読み取りやすくなります。</p>
+    </div>
+    <div class="pick">
+      <label class="tile"><input type="file" id="cam" accept="${accept}" capture="environment" hidden><span class="ic">📷</span><b>カメラで撮る</b><small>その場で撮影</small></label>
+      <label class="tile"><input type="file" id="lib" accept="${accept}" multiple hidden><span class="ic">🖼️</span><b>写真を選ぶ</b><small>保存した写真から</small></label>
+    </div>
+    <div id="pinfo" class="pinfo">まだ写真が選ばれていません（最大${max}枚）</div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="actions"><button class="btn grow" id="go" disabled>写真を選んでください</button><button class="btn ghost" data-a="close">やめる</button></div>`,'#go');
+  const draw=()=>{
+    $('#thumbs').innerHTML=picked.map((f,k)=>`<div class="th"><img src="${URL.createObjectURL(f)}" alt="写真${k+1}"><button type="button" class="rm" data-k="${k}" aria-label="この写真を外す">×</button></div>`).join('');
+    $('#pinfo').innerHTML=picked.length?`<b>${picked.length}枚</b>選択中${picked.length<max?'・続けて追加もできます':'（上限です）'}`:`まだ写真が選ばれていません（最大${max}枚）`;
+    $('#pinfo').classList.toggle('ok',picked.length>0);
+    const go=$('#go');go.disabled=!picked.length;go.textContent=picked.length?`この${picked.length}枚を読み取る`:'写真を選んでください';
+    document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('off',picked.length>=max));
+    $('#thumbs').querySelectorAll('.rm').forEach(b=>b.onclick=()=>{picked.splice(+b.dataset.k,1);draw()});
+  };
+  const add=inp=>{picked=[...picked,...inp.files].slice(0,max);inp.value='';draw()};
+  $('#cam').onchange=e=>add(e.target);$('#lib').onchange=e=>add(e.target);
+  $('#go').onclick=()=>{if(picked.length)readPhotos(picked)};
+}
+
+async function readPhotos(files){
+  open(`<h3>読み取り中…</h3><p class="sub" id="pst">写真を確認しています。30秒〜1分ほどかかることがあります。</p>
+    <div class="spin"></div><div class="actions"><button class="btn ghost grow" id="stop">中止</button></div>`,'#stop');
+  photoCtl=new AbortController();const ctl=photoCtl;
+  $('#stop').onclick=()=>{ctl.abort();close()};
+  const known=itemsArr().slice(0,300).map(i=>({id:i.id,name:i.name,maker:i.maker||i.memo||null}));
+  const prompt=`あなたは日本のスーパーの値札・チラシ・レシートを読み取るアシスタントです。添付の写真（${files.length}枚）から、商品ごとに「商品名・メーカー・値段・ジャンル」を読み取ってください。
+
+ルール：
+- price は「税込」の1個あたりの値段（円・整数）。税抜（本体価格）しか書かれていない場合は、食品・飲料は×1.08、それ以外は×1.10 で計算し小数は切り捨て、price_basis を "計算" にする。税込が書かれていれば "表示"。
+- レシートの場合：値引き行はその商品の値段に反映する。「2個×98」なら1個の値段（98）。合計・小計・ポイント・袋など商品以外の行は含めない。
+- name は短く分かりやすい日本語の商品名。量が分かれば含める（例：「牛乳 1L」「卵 10個」）。メーカー名は name に入れない。
+- maker はメーカー・ブランド名。表記ゆれをなくし、一般的な日本語の名前に統一する（例：MEIJI・meiji・メイジ→「明治」、KIKKOMAN→「キッコーマン」、Kewpie→「キユーピー」）。下の「登録済みのメーカー」に同じメーカーがあれば、その表記をそのまま使う。分からなければ空文字。
+- category（ジャンル）は「野菜」「果物」「肉」「魚」「乳製品・卵」「パン・米」「調味料」「飲み物」「お菓子」「冷凍食品」「日用品」「その他」から1つ。
+- match_id は、下の「登録済みの商品」と明らかに同じ商品ならそのid、違えば null。メーカーが両方分かっていて異なる場合は、名前が似ていても別の商品なので null。
+- store_name は写真から店名が分かればその名前、分からなければ null。
+- photo は、その商品が写っている写真の番号（1枚目なら1）。
+- temp は、その値段が一時的な値引きかもしれない表示があれば、その言葉をそのまま入れる（例：「広告の品」「本日限り」「タイムセール」「特売」「〇日まで」「お一人様〇点限り」「見切り品」「値引きシール」「〇%引き」「〇円引き」「ポイント〇倍」）。なければ空文字。
+- 読み取れない・自信のない値段は含めない。
+
+登録済みの商品：
+${JSON.stringify(known)}
+
+登録済みのメーカー：
+${JSON.stringify([...new Set(itemsArr().map(i=>i.maker).filter(Boolean))])}
+
+次のJSONだけで答えてください：
+{"store_name": string|null, "items": [{"name": string, "maker": string, "price": number, "price_basis": "表示"|"計算", "category": string, "match_id": string|null, "photo": number, "temp": string}], "note": string}
+note には注意してほしいこと（ぼやけて読めなかった部分など）を1文で。なければ空文字。`;
+  try{
+    const res=await sampleFn.json(prompt,{images:files,signal:ctl.signal,onText:()=>{const s=$('#pst');if(s)s.textContent='読み取った内容をまとめています…'}});
+    if(ctl.signal.aborted)return;
+    const rows=(Array.isArray(res?.items)?res.items:[]).filter(r=>r&&r.name&&Number(r.price)>0).slice(0,80);
+    if(!rows.length){open(`<h3>値段が見つかりませんでした</h3><p class="sub">${esc(res?.note||'値札やレシートがはっきり写った写真でもう一度お試しください。')}</p><div class="actions"><button class="btn grow" data-a="photo">別の写真で試す</button><button class="btn ghost" data-a="close">閉じる</button></div>`);return}
+    res._files=files;
+    reviewForm(res,rows);
+  }catch(e){
+    if(e&&e.code==='cancelled')return;
+    if(e&&['not_granted','sampling_disabled','images_unavailable','not_declared','capability_disabled','capability_removed'].includes(e.code)){imgLimits=null;document.querySelectorAll('[data-a=photo]').forEach(b=>b.hidden=true)}
+    open(`<h3>読み取れませんでした</h3><p class="sub">${esc(ERR[e?.code]||'通信エラーが起きました。もう一度お試しください。')}</p><div class="actions">${imgLimits?'<button class="btn grow" data-a="photo">もう一度</button>':''}<button class="btn ghost" data-a="close">閉じる</button></div>`);
+  }
+}
+
+function guessStore(name){
+  if(!name)return null;const n=String(name).replace(/\s/g,'');
+  return storesArr().find(s=>{const m=String(s.name).replace(/\s/g,'');return m&&(n.includes(m)||m.includes(n))})||null;
+}
+
+function sameMaker(a,b){
+  a=String(a||'').trim();b=String(b||'').trim();if(!a||!b)return true;
+  const na=norm(a),nb=norm(b);if(na===nb)return true;
+  return searchTerms(a).includes(nb)||searchTerms(b).includes(na);
+}
+function similarItems(name,maker){
+  const core=t=>norm(t).replace(/[0-9.]+(ml|l|g|kg|個|枚|本|パック|入り|入|p|袋|玉|切れ)?/g,'');
+  const c=core(name);if(c.length<2)return[];
+  const terms=searchTerms(c).filter(t=>t.length>=2);
+  return itemsArr().filter(i=>{const ci=core(i.name);return sameMaker(maker,i.maker)&&ci.length>=2&&(ci.includes(c)||c.includes(ci)||terms.some(t=>ci.includes(t)))}).slice(0,3);
+}
+
+function reviewForm(res,rows,pre){
+  const items=itemsArr(),stores=storesArr();
+  const g=pre?.storeId&&pre.storeId!=='__new'?{id:pre.storeId}:(pre?.storeId==='__new'?null:guessStore(res.store_name));
+  const newName=pre?.storeId==='__new'?pre.storeName:(res.store_name||'');
+  const known=new Set(items.map(i=>i.id));
+  open(`<h3>読み取り結果（${rows.length}件）</h3><p class="sub">他のお店と比べた結果も出ています。記録したいときは「次へ」、見るだけなら「閉じる」を押してください。</p>
+  ${res.note?`<div class="ref">${esc(res.note)}</div>`:''}
+  <form id="f">
+    <label class="field">どのお店の値段？
+      <select name="store" id="rstore">
+        ${g?'':'<option value="">— お店を選んでください —</option>'}
+        ${stores.map(s=>`<option value="${s.id}" ${g&&g.id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+        <option value="__new" ${!g&&newName?'selected':''}>＋ 新しいお店を追加</option>
+      </select></label>
+    <label class="field" id="newstore" style="display:none">新しいお店の名前<input name="storeName" maxlength="20" value="${esc(newName)}"></label>
+    <div class="rvlist">${rows.map((r,k)=>{const m=r.match_id&&known.has(r.match_id)?r.match_id:'';return `
+      <div class="rv">
+        <input type="checkbox" name="on_${k}" ${r._off?'':'checked'} aria-label="登録する">
+        <div>
+          <select name="t_${k}" class="rvt"><option value="__new">＋ 新しい商品</option>${items.map(i=>`<option value="${i.id}" ${i.id===m?'selected':''}>${esc(i.name)}${i.maker?'（'+esc(i.maker)+'）':''}</option>`).join('')}</select>
+          <div class="rvnew">
+            <input name="n_${k}" maxlength="40" value="${esc(r.name)}" placeholder="商品">
+            <div class="rv2"><input name="m_${k}" maxlength="30" value="${esc(r.maker||'')}" placeholder="メーカー"><div>${genreField('c_'+k,r.category)}</div></div>
+          </div>
+          <div class="rvnums"><input name="p_${k}" type="number" inputmode="numeric" min="0" step="1" value="${Math.round(Number(r.price))||''}"><span>円${r.price_basis==='計算'?'<small class="calc">税込に計算</small>':''}</span></div>
+          ${r.temp?`<div class="tempw">⚠️ <b>一時的な値引きかもしれません</b>（「${esc(r.temp)}」と書かれています）<br>いつもの値段とは違う可能性があるので、登録するときは気をつけてください。</div>`:''}
+          <div class="rvcmp"></div>
+        </div>
+      </div>`}).join('')}</div>
+    <div class="actions"><button class="btn grow" type="submit">次へ（登録する）</button><button class="btn ghost" type="button" data-a="close">閉じる</button></div>
+  </form>`,'#rstore');
+  const cmp=row=>{
+    const box=row.querySelector('.rvcmp'),t=row.querySelector('.rvt').value,sid=$('#rstore').value;
+    const price=Math.round(Number(row.querySelector('.rvnums input').value));
+    if(t==='__new'){
+      const sims=similarItems(row.querySelector('input[name^=n_]').value,row.querySelector('input[name^=m_]').value);
+      box.className='rvcmp none';
+      box.innerHTML='🆕 まだ登録されていない商品です'+sims.map(i=>{const ps=storesArr().map(s=>({s,p:priceOf(i.id,s.id)})).filter(x=>x.p);
+        return `<div class="simi"><div>似た商品：<b>${esc(i.name)}</b>${i.maker?'（'+esc(i.maker)+'）':''}${ps.length?`<small>${ps.map(x=>`${esc(x.s.name)} ${yen(x.p.price)}円`).join('／')}</small>`:''}</div><button type="button" class="btn ghost same" data-id="${i.id}">これと同じ</button></div>`}).join('');
+      box.querySelectorAll('.same').forEach(b=>b.onclick=()=>{row.querySelector('.rvt').value=b.dataset.id;sync(row)});
+      return}
+    const others=storesArr().filter(s=>s.id!==sid).map(s=>({s,p:priceOf(t,s.id)})).filter(x=>x.p).sort((a,b)=>a.p.price-b.p.price);
+    const prev=sid&&sid!=='__new'?priceOf(t,sid):null;
+    let head='';
+    if(!others.length)head='<span class="v">他のお店の値段はまだありません</span>';
+    else if(price>0){const mn=others[0].p.price;
+      head=price<mn?`<span class="v good">👑 このお店が最安（${yen(mn-price)}円安い）</span>`:price===mn?`<span class="v good">👑 最安と同じ値段</span>`:`<span class="v bad">最安は ${esc(others[0].s.name)}（${yen(price-mn)}円安い）</span>`}
+    box.className='rvcmp';
+    box.innerHTML=head+(others.length?`<div class="ol">${others.map(x=>`<span>${esc(x.s.name)} <b>${yen(x.p.price)}円</b></span>`).join('')}</div>`:'')+(prev?`<div class="pv">このお店の前回：${yen(prev.price)}円</div>`:'');
+  };
+  const cmpAll=()=>document.querySelectorAll('.rv').forEach(cmp);
+  const syncStore=()=>{$('#newstore').style.display=$('#rstore').value==='__new'?'block':'none';cmpAll()};
+  $('#rstore').onchange=syncStore;
+  const sync=row=>{row.querySelector('.rvnew').style.display=row.querySelector('.rvt').value==='__new'?'block':'none';cmp(row)};
+  document.querySelectorAll('.rv').forEach(row=>{row.querySelector('.rvt').onchange=()=>sync(row);row.querySelector('.rvnums input').oninput=()=>cmp(row);
+    row.querySelectorAll('input[name^=n_],input[name^=m_]').forEach(x=>x.addEventListener('input',()=>cmp(row)));sync(row)});
+  syncStore();
+  $('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const storeId=f.get('store'),storeName=String(f.get('storeName')||'').trim();
+    if(!storeId){$('#rstore').focus();$('#rstore').style.borderColor='var(--worst)';return}
+    if(storeId==='__new'&&!storeName){$('#newstore input').focus();return}
+    const plan=rows.map((r,k)=>({k,on:!!f.get('on_'+k),target:String(f.get('t_'+k)),name:String(f.get('n_'+k)||'').trim(),maker:String(f.get('m_'+k)||'').trim(),
+      category:genreOf(f,'c_'+k),price:Math.round(Number(f.get('p_'+k))),price_basis:r.price_basis,photo:r.photo,temp:r.temp||''}));
+    confirmPlan(res,rows,storeId,storeName,plan);
+  };
+}
+
+function confirmPlan(res,rows,storeId,storeName,plan){
+  const valid=plan.filter(p=>p.on&&p.price>0&&(p.target!=='__new'||p.name));
+  const existingStore=storeId!=='__new';
+  const prev=id=>existingStore?priceOf(id,storeId):null;
+  const changes=valid.filter(p=>p.target!=='__new'&&prev(p.target)&&prev(p.target).price!==p.price);
+  const taken=new Set(valid.filter(p=>p.target!=='__new').map(p=>p.target));
+  const sims=valid.filter(p=>p.target==='__new').map(p=>{const c=similarItems(p.name,p.maker);return{p,c,def:(c.find(i=>!taken.has(i.id))||{}).id||'__new'}}).filter(x=>x.c.length);
+  if(!changes.length&&!sims.length){commitPlan(storeId,storeName,valid,res._files);return}
+  const nm=id=>{const i=S.items.get(id);return i?esc(i.name)+(i.maker?'（'+esc(i.maker)+'）':''):''};
+  const others=valid.length-changes.length-sims.length;
+  open(`<h3>更新しますか？</h3><p class="sub">登録する前に、次の商品を確認してください。</p>
+  <form id="f2">
+    ${changes.length?`<h4 class="cfh">値段を更新する商品（${changes.length}件）</h4>
+      ${changes.map(p=>{const o=prev(p.target);return `<label class="cf"><input type="checkbox" name="u_${p.k}" checked>
+        <span><b>${nm(p.target)}</b><small>前回 ${yen(o.price)}円（${md(o.date)}） → <b class="${p.price<o.price?'down':'up'}">${yen(p.price)}円</b> ${p.price<o.price?'値下がり':'値上がり'}</small>${p.temp?`<small class="tempm">⚠️ 「${esc(p.temp)}」の値段です（一時的な値引きかも）</small>`:''}</span></label>`}).join('')}
+      <p class="sub">チェックを外した商品は更新しません。</p>`:''}
+    ${sims.length?`<h4 class="cfh">似た商品がすでにあります（${sims.length}件）</h4>
+      ${sims.map(({p,c,def})=>`<div class="cf2"><div class="cft">読み取った商品：<b>${esc(p.name)}</b>${p.maker?'（'+esc(p.maker)+'）':''}　${yen(p.price)}円</div>
+        ${c.map((i,j)=>{const o=prev(i.id);return `<label><input type="radio" name="s_${p.k}" value="${i.id}" ${def===i.id?'checked':''}><span>「${nm(i.id)}」と同じ商品なので、ここに入れる${taken.has(i.id)?'<small>※ 今回ほかの行もこの商品に入れます</small>':o?`<small>前回 ${yen(o.price)}円 → ${yen(p.price)}円</small>`:''}</span></label>`}).join('')}
+        <label><input type="radio" name="s_${p.k}" value="__new" ${def==='__new'?'checked':''}><span>別の商品なので、新しく追加する</span></label></div>`).join('')}`:''}
+    ${others>0?`<p class="sub">ほかの${others}件は、そのまま登録します。</p>`:''}
+    <div class="actions"><button class="btn grow" type="submit">この内容で登録</button><button class="btn ghost" type="button" id="back">戻って直す</button></div>
+  </form>`,'#f2 button[type=submit]');
+  $('#back').onclick=()=>{
+    const rows2=rows.map((r,k)=>{const p=plan[k];return{...r,name:p.name||r.name,maker:p.maker,category:p.category,price:p.price,match_id:p.target==='__new'?null:p.target,_off:!p.on}});
+    reviewForm(res,rows2,{storeId,storeName});
+  };
+  $('#f2').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const skip=new Set(changes.filter(p=>!f.get('u_'+p.k)).map(p=>p.k));
+    const final=valid.filter(p=>!skip.has(p.k)).map(p=>{const v=f.get('s_'+p.k);return v?{...p,target:String(v)}:p});
+    commitPlan(storeId,storeName,final,res._files);
+  };
+}
+
+async function commitPlan(storeId,storeName,list,files){
+  close();
+  try{
+    if(storeId==='__new'){storeId=uid();await backend.set('stores',storeId,{name:storeName,order:Math.max(0,...storesArr().map(s=>s.order??0))+1})}
+    const created={};let n=0;
+    // save the photos that are used (one doc per photo, compressed)
+    files=files||[];const phIds={};
+    const idxOf=p=>{const i=Math.round(Number(p.photo));return i>=1&&i<=files.length?i:(files.length===1?1:0)};
+    for(const p of list){const i=idxOf(p);if(i&&!(i in phIds)){phIds[i]=null;const data=await compressImage(files[i-1]);
+      if(data){const id=uid();try{await backend.set('photos',id,{data,date:today()});phIds[i]=id}catch(e){}}}}
+    const changed=new Set(),oldPh=[],keep=new Set(Object.values(phIds).filter(Boolean));
+    for(const p of list){
+      let itemId=p.target;
+      if(itemId==='__new'){
+        const key=p.name+'|'+p.maker;
+        if(created[key])itemId=created[key];
+        else{itemId=uid();await backend.set('items',itemId,{name:p.name,maker:makerCanon(p.maker),category:p.category,createdAt:today()});created[key]=itemId}
+      }
+      const key=pk(itemId,storeId),prevP=S.prices.get(key);if(prevP?.photoId)oldPh.push(prevP.photoId);changed.add(key);
+      const d={itemId,storeId,price:p.price,date:today()};const ph=phIds[idxOf(p)];if(ph)d.photoId=ph;
+      await backend.set('prices',key,d);n++;
+    }
+    await releasePhotos(oldPh,changed,keep);
+    // photos saved but not used by any row
+    for(const id of keep){if(![...S.prices.values()].some(p=>p.photoId===id)&&!list.length){try{await backend.del('photos',id)}catch(e){}}}
+    note(`写真から${n}件の値段を登録しました。`);setTimeout(()=>{if($('#note').textContent.startsWith('写真から'))note('')},6000);
+  }catch(err){}
+}
+
+/* ---------- re-check saved photos for temporary discounts ---------- */
+function dataUrlToBlob(u){const [h,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})}
+async function scanTemp(){
+  const groups={};
+  for(const [key,p] of S.prices){if(p.photoId){(groups[p.photoId]=groups[p.photoId]||[]).push({key,p})}}
+  const ids=Object.keys(groups);if(!ids.length)return;
+  const ctl=new AbortController();
+  open(`<h3>写真をチェック中…</h3><p class="sub" id="pst">登録済みの写真 ${ids.length}枚を確認しています。</p><div class="spin"></div><div class="actions"><button class="btn ghost grow" id="stop">中止</button></div>`,'#stop');
+  $('#stop').onclick=()=>{ctl.abort();close()};
+  const per=Math.max(1,Math.min(imgLimits?.maxCount||4,4)),found=[],phCache={};
+  try{
+    for(let i=0;i<ids.length;i+=per){
+      if(ctl.signal.aborted)return;
+      const chunk=ids.slice(i,i+per);const blobs=[],desc=[];
+      for(const id of chunk){const ph=await backend.get('photos',id);if(!ph?.data)continue;phCache[id]=ph.data;blobs.push(dataUrlToBlob(ph.data));
+        desc.push({photo:blobs.length,items:groups[id].map(({key,p})=>({key,name:S.items.get(p.itemId)?.name||'',price:p.price}))})}
+      if(!blobs.length)continue;
+      const st=$('#pst');if(st)st.textContent=`登録済みの写真を確認しています（${Math.min(i+per,ids.length)}/${ids.length}枚）`;
+      const r=await sampleFn.json(`添付の写真（${blobs.length}枚）はスーパーの値札です。下のリストの各商品について、その値段が一時的な値引きかもしれない表示（例：「広告の品」「本日限り」「タイムセール」「特売」「〇日まで」「お一人様〇点限り」「見切り品」「値引きシール」「〇%引き」「〇円引き」）が写真に写っているか確認してください。
+
+${JSON.stringify(desc)}
+
+次のJSONだけで答えてください（該当する表示があればその言葉、なければ空文字）：{"results":[{"key": string, "temp": string}]}`,{images:blobs,signal:ctl.signal});
+      const ok=new Set(desc.flatMap(d=>d.items.map(x=>x.key)));
+      (Array.isArray(r?.results)?r.results:[]).forEach(x=>{if(x&&ok.has(String(x.key))&&String(x.temp||'').trim())found.push({key:String(x.key),temp:String(x.temp).trim()})});
+    }
+  }catch(e){
+    if(e?.code==='cancelled')return;
+    open(`<h3>チェックできませんでした</h3><p class="sub">${esc(ERR[e?.code]||'通信エラーが起きました。もう一度お試しください。')}</p><div class="actions"><button class="btn ghost grow" data-a="close">閉じる</button></div>`);return;
+  }
+  if(ctl.signal.aborted)return;
+  if(!found.length){open(`<h3>チェック完了</h3><p class="sub">一時的な値引きの表示は見つかりませんでした（写真 ${ids.length}枚）。</p><div class="actions"><button class="btn grow" data-a="close">閉じる</button></div>`);return}
+  const label=k=>{const p=S.prices.get(k);if(!p)return'';const it=S.items.get(p.itemId),st=S.stores.get(p.storeId);return `<b>${esc(it?.name||'')}</b>${it?.maker?'（'+esc(it.maker)+'）':''}<small>${esc(st?.name||'')}　${yen(p.price)}円</small>`};
+  open(`<h3>一時的な値引きが見つかりました（${found.length}件）</h3><p class="sub">チェックした値段を消して、まっさらな状態に戻します。いつもの値段で、あとから登録し直してください。</p>
+    <form id="f3">${found.map((x,k)=>`<div class="cfw"><label class="cf"><input type="checkbox" name="d_${k}" checked><span>${label(x.key)}<small class="tempm">⚠️ 「${esc(x.temp)}」と写っています</small></span></label>
+      <button type="button" class="btn ghost vph" data-k="${k}">📷 写真を見る</button><div class="photobox" id="vp_${k}"></div></div>`).join('')}
+    <div class="actions"><button class="btn danger grow" type="submit">チェックした値段を消す</button><button class="btn ghost" type="button" data-a="close">消さない</button></div></form>`);
+  document.querySelectorAll('#f3 .vph').forEach(b=>b.onclick=async()=>{
+    const k=+b.dataset.k,box=$('#vp_'+k);
+    if(box.innerHTML){box.innerHTML='';b.textContent='📷 写真を見る';return}
+    const pid=S.prices.get(found[k].key)?.photoId;b.textContent='写真を閉じる';
+    let data=pid&&phCache[pid];
+    if(!data&&pid){box.innerHTML='<div class="spin"></div>';try{data=(await backend.get('photos',pid))?.data}catch(e){}}
+    box.innerHTML=data?`<img src="${data}" alt="登録した写真">`:'<small>写真が見つかりませんでした</small>';
+  });
+  $('#f3').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const keys=found.filter((x,k)=>f.get('d_'+k)).map(x=>x.key);close();
+    if(!keys.length)return;try{await delPrices(keys);note(`一時的な値引きの値段を${keys.length}件消しました。`);setTimeout(()=>{if($('#note').textContent.startsWith('一時的'))note('')},6000)}catch(err){}};
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  try{
+    if(a==='close')close();
+    else if(a==='addItem'&&!S.ro)itemForm(null);
+    else if(a==='addStore'&&!S.ro)storeForm();
+    else if(a==='editItem'&&!S.ro)itemForm({id:b.dataset.i,...S.items.get(b.dataset.i)});
+    else if(a==='editStore')storeEdit({id:b.dataset.s,...S.stores.get(b.dataset.s)});
+    else if(a==='price')priceForm(b.dataset.i,b.dataset.s);
+    else if(a==='cat'){const v=b.dataset.v;S.cats.has(v)?S.cats.delete(v):S.cats.add(v);render()}
+    else if(a==='catAll'){S.cats.clear();render()}
+    else if(a==='ex'){const q=$('#q');q.value=b.dataset.v;q.dispatchEvent(new Event('input'))}
+    else if(a==='sample'){b.disabled=true;await loadSample()}
+    else if(a==='photo'&&!S.ro&&imgLimits)photoForm();
+    else if(a==='scanTemp'&&!S.ro&&imgLimits)scanTemp();
+    else if(a==='refresh')await refreshAll(b);
+    else if(a==='clearSample')confirmBox('サンプルを消しますか？','サンプルのお店・商品・値段を削除します。自分で入れたデータは残ります。',clearSample);
+  }catch(err){}
+});
+let lastNarrow=window.matchMedia('(max-width: 640px)').matches;
+window.addEventListener('resize',()=>{const n=window.matchMedia('(max-width: 640px)').matches;if(n!==lastNarrow){lastNarrow=n;render()}});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;$('#qclear').hidden=!S.q;scheduleAI();render()});
+$('#qclear').addEventListener('click',()=>{const q=$('#q');q.value='';S.q='';$('#qclear').hidden=true;scheduleAI();render();q.focus()});
+
+render();
+init();
+initSample();
+</script>
+</body>
+</html>
